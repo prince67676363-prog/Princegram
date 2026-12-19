@@ -8,15 +8,14 @@ message history and customization features. All of them are in one menu: **Setti
 
 Princegram is not affiliated with Telegram.
 
-- Channel: [@ghostgrama](https://t.me/ghostgrama)
-- Chat: [@ghostgramchat](https://t.me/ghostgramchat)
-- Forum: [@ghostgramforum](https://t.me/ghostgramforum)
-
+- Channel: [@ghostgrama](https://t.me/princegram)
+- Chat: [@ghostgramchat](https://t.me/princegramChat)
+  
 ## Features
 
 ### Privacy
 
-- **Ghost mode.** Read messages and view stories without marking them read or viewed, hide typing and
+- **prince mode.** Read messages and view stories without marking them read or viewed, hide typing and
   the other activity statuses (recording a voice or video message, sending a photo, choosing a sticker…),
   stay offline or always online. "Read on action" marks a chat read when you reply or react. Exceptions
   by chat, folder or chat type.
