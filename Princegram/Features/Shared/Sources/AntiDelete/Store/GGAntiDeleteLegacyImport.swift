@@ -40,21 +40,23 @@ public enum GGAntiDeleteLegacyImport {
 
     /// The global migration (main thread) hands over the UserDefaults blobs; they are written to
     /// the stash on the anti-delete queue and only then removed from UserDefaults.
-    public static func stash(editHistory: Data?, archiveMirror: Data?, didStash: @escaping () -> Void) {
+    public static func stash(editHistory: Data?, archiveMirror: Data?, didStash: @escaping (Bool) -> Void) {
         let stash = GGAntiDeleteLegacyStash(editHistory: editHistory, archiveMirror: archiveMirror)
         if stash.isEmpty {
-            didStash()
+            didStash(true)
             return
         }
         GGAntiDeleteAccounts.shared.queue.justDispatch {
             guard let path = GGAntiDeleteLegacyImport.stashPath else {
+                didStash(false)
                 return
             }
             do {
                 try stash.encode().write(to: URL(fileURLWithPath: path), options: [.atomic])
-                didStash()
+                didStash(true)
             } catch {
                 GGLog.warning("antiDelete", "legacy stash failed, the old data stays in place")
+                didStash(false)
             }
         }
     }

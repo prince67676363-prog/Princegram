@@ -21,6 +21,11 @@ public enum GGMigrations {
         let body: (GGLegacyDefaults) -> Void
     }
 
+    private struct AsyncGlobalEntry {
+        let id: String
+        let body: (GGLegacyDefaults, @escaping (Bool) -> Void) -> Void
+    }
+
     private struct AccountEntry {
         let id: String
         let body: (GGLegacyDefaults, GGAccountID) -> Void
@@ -33,6 +38,8 @@ public enum GGMigrations {
 
     private static let lock = GGUnfairLock()
     private static var globalEntries: [GlobalEntry] = []
+    private static var asyncGlobalEntries: [AsyncGlobalEntry] = []
+    private static var asyncGlobalRunning: Set<String> = []
     private static var accountEntries: [AccountEntry] = []
     private static var accountPeerEntries: [AccountPeerEntry] = []
     /// The account's own peer, once the TelegramCore bridge reported it in this process.
@@ -47,7 +54,26 @@ public enum GGMigrations {
             if GGMigrations.globalEntries.contains(where: { $0.id == id }) {
                 return true
             }
+            if GGMigrations.asyncGlobalEntries.contains(where: { $0.id == id }) {
+                return true
+            }
             GGMigrations.globalEntries.append(GlobalEntry(id: id, body: body))
+            return false
+        }
+        assert(!isDuplicate, "Duplicate migration id \(id)")
+    }
+
+    /// Registers a global migration that can finish outside the launch call. The migration remains
+    /// pending until its body reports success, and it may call the completion more than once.
+    public static func registerGlobalAsync(id: String, _ body: @escaping (GGLegacyDefaults, @escaping (Bool) -> Void) -> Void) {
+        let isDuplicate = GGMigrations.lock.withLock { () -> Bool in
+            if GGMigrations.asyncGlobalEntries.contains(where: { $0.id == id }) {
+                return true
+            }
+            if GGMigrations.globalEntries.contains(where: { $0.id == id }) {
+                return true
+            }
+            GGMigrations.asyncGlobalEntries.append(AsyncGlobalEntry(id: id, body: body))
             return false
         }
         assert(!isDuplicate, "Duplicate migration id \(id)")
@@ -97,6 +123,9 @@ public enum GGMigrations {
         if GGMigrations.accountEntries.contains(where: { $0.id == id }) {
             return true
         }
+        if GGMigrations.asyncGlobalEntries.contains(where: { $0.id == id }) {
+            return true
+        }
         return GGMigrations.accountPeerEntries.contains(where: { $0.id == id })
     }
 
@@ -121,6 +150,25 @@ public enum GGMigrations {
         if didRun {
             GGMigrations.completedGlobal.set(completed)
         }
+        let asyncEntries = GGMigrations.lock.withLock {
+            return GGMigrations.asyncGlobalEntries
+        }
+        for entry in asyncEntries where !GGMigrations.completedGlobal.value.contains(entry.id) {
+            let shouldRun = GGMigrations.lock.withLock { () -> Bool in
+                if GGMigrations.asyncGlobalRunning.contains(entry.id) {
+                    return false
+                }
+                GGMigrations.asyncGlobalRunning.insert(entry.id)
+                return true
+            }
+            guard shouldRun else {
+                continue
+            }
+            GGLog.info("migrations", "running async \(entry.id)")
+            entry.body(legacyDefaults) { success in
+                GGMigrations.completeAsyncGlobal(id: entry.id, success: success)
+            }
+        }
         for account in GGSettingsStore.shared.registeredAccounts {
             GGMigrations.runPendingAccountMigrations(for: account, legacy: legacyDefaults)
             let peer = GGMigrations.lock.withLock {
@@ -133,6 +181,22 @@ public enum GGMigrations {
         if didRun {
             GGSettingsStore.shared.flush()
         }
+    }
+
+    private static func completeAsyncGlobal(id: String, success: Bool) {
+        GGMigrations.lock.withLock {
+            GGMigrations.asyncGlobalRunning.remove(id)
+            guard success else {
+                return
+            }
+            var completed = GGMigrations.completedGlobal.value
+            guard !completed.contains(id) else {
+                return
+            }
+            completed.append(id)
+            GGMigrations.completedGlobal.set(completed)
+        }
+        GGSettingsStore.shared.flush()
     }
 
     static func runPendingAccountMigrations(for account: GGAccountID, legacy: GGLegacyDefaults? = nil) {
@@ -199,6 +263,8 @@ public enum GGMigrations {
     static func resetForTesting() {
         GGMigrations.lock.withLock {
             GGMigrations.globalEntries.removeAll()
+            GGMigrations.asyncGlobalEntries.removeAll()
+            GGMigrations.asyncGlobalRunning.removeAll()
             GGMigrations.accountEntries.removeAll()
             GGMigrations.accountPeerEntries.removeAll()
             GGMigrations.accountPeers.removeAll()

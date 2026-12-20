@@ -6,7 +6,7 @@ import GGFeaturesShared
 /// toggles of the old client defaulted to «on», so an old user keeps what they had.
 enum GGAntiDeleteMigrations {
     static func register() {
-        GGMigrations.registerGlobal(id: "antiDelete.v1") { legacy in
+        GGMigrations.registerGlobalAsync(id: "antiDelete.v1") { legacy, complete in
             let anyOldKey = legacy.object("antiDelete.enabled") != nil
             if let value = legacy.bool("antiDelete.enabled") {
                 GGAntiDeleteSettings.enabled.set(value)
@@ -76,10 +76,13 @@ enum GGAntiDeleteMigrations {
             // is written, so a failure never loses them.
             let editHistory = legacy.data("ghostgram_edit_history")
             let archiveMirror = legacy.data("antiDelete.archive")
-            GGAntiDeleteLegacyImport.stash(editHistory: editHistory, archiveMirror: archiveMirror, didStash: {
-                legacy.removeLegacyKey("ghostgram_edit_history")
-                legacy.removeLegacyKey("antiDelete.archive")
-                legacy.removeLegacyKey("antiDelete.deletedIds")
+            GGAntiDeleteLegacyImport.stash(editHistory: editHistory, archiveMirror: archiveMirror, didStash: { success in
+                if success {
+                    legacy.removeLegacyKey("ghostgram_edit_history")
+                    legacy.removeLegacyKey("antiDelete.archive")
+                    legacy.removeLegacyKey("antiDelete.deletedIds")
+                }
+                complete(success)
             })
         }
 

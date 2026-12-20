@@ -29,6 +29,32 @@ final class GGMigrationsTests: XCTestCase {
         return GGLegacyDefaults(stores: [self.legacyStore])
     }
 
+    func testAsyncGlobalMigrationRemainsPendingUntilSuccess() {
+        var completion: ((Bool) -> Void)?
+        var runs = 0
+        GGMigrations.registerGlobalAsync(id: "test.async.v1") { _, done in
+            runs += 1
+            completion = done
+        }
+
+        GGMigrations.runPending(legacy: self.legacy)
+        XCTAssertEqual(runs, 1)
+        XCTAssertFalse(GGMigrations.completedGlobal.value.contains("test.async.v1"))
+        GGMigrations.runPending(legacy: self.legacy)
+        XCTAssertEqual(runs, 1)
+
+        completion?(false)
+        XCTAssertFalse(GGMigrations.completedGlobal.value.contains("test.async.v1"))
+
+        GGMigrations.runPending(legacy: self.legacy)
+        XCTAssertEqual(runs, 2)
+        completion?(true)
+        XCTAssertTrue(GGMigrations.completedGlobal.value.contains("test.async.v1"))
+
+        GGMigrations.runPending(legacy: self.legacy)
+        XCTAssertEqual(runs, 2)
+    }
+
     func testGlobalMigrationRunsOnceAndIsRemembered() {
         self.legacyStore.set(true, forKey: "GhostMode.hideReadReceipts")
         var runs = 0
