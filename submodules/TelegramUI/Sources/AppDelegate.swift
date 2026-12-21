@@ -1562,13 +1562,22 @@ private func extractAccountManagerState(records: AccountRecordsView<TelegramAcco
                 authContextValue.account.shouldBeServiceTaskMaster.set(.single(.never))
                 if authContextValue.authorizationCompleted {
                     let accountId = authContextValue.account.id
+                    let presentationData = authContextValue.sharedContext.currentPresentationData.with { $0 }
+                    let statusController = OverlayStatusController(theme: presentationData.theme, type: .loading(cancelled: nil))
+                    self.mainWindow.present(statusController, on: .root)
                     let _ = (self.context.get()
-                    |> filter { context in
-                        return context?.context.account.id == accountId
+                    |> mapToSignal { context -> Signal<AuthorizedApplicationContext, NoError> in
+                        guard let context, context.context.account.id == accountId else {
+                            return .complete()
+                        }
+                        return context.isReady.get()
+                        |> filter { $0 }
+                        |> take(1)
+                        |> map { _ in context }
                     }
                     |> take(1)
-                    |> timeout(4.0, queue: .mainQueue(), alternate: .complete())
                     |> deliverOnMainQueue).start(completed: {
+                        statusController.dismiss()
                         Queue.mainQueue().after(0.75) {
                             authContextValue.rootController.view.endEditing(true)
                             authContextValue.rootController.dismiss()
