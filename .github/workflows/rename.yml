@@ -1,0 +1,39 @@
+name: Rename client
+on:
+  push:
+    branches: [princegramm-rename]
+permissions:
+  contents: write
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - run: |
+          git checkout --detach 3d21282cdfde03d8f0abf18cb98a35954b87b256
+          python3 - <<'PY'
+          import pathlib,re,subprocess
+          P=pathlib.Path
+          def replace(s):
+              return re.sub(r'https?://[^\s)<>"]+|ghostgramm?',lambda m:m[0] if '://' in m[0] else 'PRINCEGRAMM' if m[0].isupper() else 'princegramm' if m[0].islower() else 'Princegramm',s,flags=re.I)
+          for name in subprocess.check_output(['git','ls-files','-z']).decode().split('\0'):
+              p=P(name)
+              if not p.is_file() or p.is_symlink() or name.startswith('.github/workflows/'): continue
+              b=p.read_bytes()
+              if b'ghostgram' in b.lower() and b'\0' not in b:
+                  s=b.decode('utf8','surrogateescape')
+                  t=''.join(line if re.search(r'copyright|SPDX-',line,re.I) else replace(line) for line in s.splitlines(True))
+                  if t!=s:p.write_bytes(t.encode('utf8','surrogateescape'))
+              q=P(replace(name))
+              if p!=q:
+                  assert not q.exists()
+                  q.parent.mkdir(parents=True,exist_ok=True)
+                  p.rename(q)
+          PY
+          git add -Af -- .
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Rename Ghostgram to Princegramm'
+          git push origin HEAD:refs/heads/princegramm-clean
