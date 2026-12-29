@@ -8,13 +8,13 @@ swift_library(
     srcs = glob([
         "Sources/*.swift",
     ]) + [
-        # GHOST: Ghostgram launch and push-content point in the extension
-        "//Ghostgram/GGHooks:NotificationServiceHookSources",
+        # GHOST: Princegramm launch and push-content point in the extension
+        "//Princegramm/GGHooks:NotificationServiceHookSources",
     ],
     deps = [
-        # GHOST: Ghostgram core and the light shared part of the features
-        "//Ghostgram/GGCore:GGCore",
-        "//Ghostgram/Features/Shared:GGFeaturesShared",
+        # GHOST: Princegramm core and the light shared part of the features
+        "//Princegramm/GGCore:GGCore",
+        "//Princegramm/Features/Shared:GGFeaturesShared",
         "//submodules/Postbox:Postbox",
         "//submodules/TelegramCore:TelegramCore",
         "//submodules/BuildConfig:BuildConfig",

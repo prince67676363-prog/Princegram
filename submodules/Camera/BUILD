@@ -53,8 +53,8 @@ swift_library(
     deps = [
         "//submodules/SSignalKit/SwiftSignalKit:SwiftSignalKit",
         "//submodules/Utils/DeviceModel",
-        # GHOST: Ghostgram camera pipeline (frame processor, round video settings)
-        "//Ghostgram/Features/CameraMasks:GGCameraPipeline",
+        # GHOST: Princegramm camera pipeline (frame processor, round video settings)
+        "//Princegramm/Features/CameraMasks:GGCameraPipeline",
     ],
     visibility = [
         "//visibility:public",

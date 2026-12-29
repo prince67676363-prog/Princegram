@@ -273,8 +273,8 @@ public func performAppGroupUpgrades(appGroupPath: String, rootPath: String) {
             let allowedDirectories: [String] = [
                 "telegram-data",
                 "Library",
-                // GHOST: GGCore keeps settings and the extension inbox in <appGroup>/ghostgram
-                "ghostgram"
+                // GHOST: GGCore keeps settings and the extension inbox in <appGroup>/princegramm
+                "princegramm"
             ]
 
             for url in items {

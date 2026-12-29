@@ -13,7 +13,7 @@ import ItemListPeerActionItem
 import UndoUI
 import WebKit
 import PersistentStringHash
-import GGCore // GHOST: Ghostgram strings (W5-SG)
+import GGCore // GHOST: Princegramm strings (W5-SG)
 import GGFeaturesShared // GHOST: Swiftgram-parity settings (W5-SG)
 
 private final class WebBrowserSettingsControllerArguments {

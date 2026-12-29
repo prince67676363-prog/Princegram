@@ -4,7 +4,7 @@ import TelegramCore
 import TelegramUIPreferences
 import AccountContext
 
-// GHOST: the account limit goes through GGLimitHooks.accountLimit (Ghostgram: 100 with and without Premium); empty point = 3 / 4
+// GHOST: the account limit goes through GGLimitHooks.accountLimit (Princegramm: 100 with and without Premium); empty point = 3 / 4
 public var maximumNumberOfAccounts: Int {
     return GGLimitHooks.maximumNumberOfAccounts(isPremium: false)
 }

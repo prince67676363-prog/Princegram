@@ -10,8 +10,8 @@ swift_library(
         "-warnings-as-errors",
     ],
     deps = [
-        # GHOST: Ghostgram (W2-3)
-        "//Ghostgram/GGHooks:GGHooks",
+        # GHOST: Princegramm (W2-3)
+        "//Princegramm/GGHooks:GGHooks",
         "//submodules/ShimmerEffect",
         "//submodules/AsyncDisplayKit",
         "//submodules/SSignalKit/SwiftSignalKit",

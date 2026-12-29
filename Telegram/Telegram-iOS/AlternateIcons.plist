@@ -106,13 +106,13 @@
         <key>UIPrerenderedIcon</key>
         <true/>
     </dict>
-    <!-- GHOST: Ghostgram app icon (W2-5; the duck removed by the owner, 2026-10-28) -->
+    <!-- GHOST: Princegramm app icon (W2-5; the duck removed by the owner, 2026-10-28) -->
     <key>Ghost</key>
     <dict>
         <key>CFBundleIconFiles</key>
         <array>
-            <string>GhostgramIcon</string>
-            <string>GhostgramNotificationIcon</string>
+            <string>PrincegrammIcon</string>
+            <string>PrincegrammNotificationIcon</string>
         </array>
         <key>UIPrerenderedIcon</key>
         <true/>

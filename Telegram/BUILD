@@ -345,12 +345,12 @@ alternate_icon_folders = [
 
 composer_icon_folders = ["Telegram"]
 
-# GHOST: Ghostgram's primary app icon (single 1024 pt image, from the old client)
+# GHOST: Princegramm's primary app icon (single 1024 pt image, from the old client)
 filegroup(
-    name = "GhostgramPrimaryAppIcon",
+    name = "PrincegrammPrimaryAppIcon",
     srcs = glob([
-        "Telegram-iOS/GhostgramAppIcon.xcassets/**/*",
-    ], exclude = ["Telegram-iOS/GhostgramAppIcon.xcassets/**/.*"]),
+        "Telegram-iOS/PrincegrammAppIcon.xcassets/**/*",
+    ], exclude = ["Telegram-iOS/PrincegrammAppIcon.xcassets/**/.*"]),
 )
 
 [
@@ -406,10 +406,10 @@ swift_library(
         "//submodules/DrawingUI:DrawingUIResources",
         "//submodules/TelegramUI:TelegramUIResources",
         "//submodules/TelegramUI:TelegramUIAssets",
-        # GHOST: Ghostgram menu assets (W1-3)
-        "//Ghostgram/GGSettingsUI:GGSettingsUIAssets",
+        # GHOST: Princegramm menu assets (W1-3)
+        "//Princegramm/GGSettingsUI:GGSettingsUIAssets",
         # GHOST: interface assets (island badge, W2-5)
-        "//Ghostgram/Features/Interface:GGInterfaceAssets",
+        "//Princegramm/Features/Interface:GGInterfaceAssets",
         "//submodules/TelegramUI/Components/Calls/CallScreen:Assets",
         ":GeneratedPresentationStrings/Resources/PresentationStrings.data",
     ],
@@ -430,7 +430,7 @@ plist_fragment(
     defaults = {"buildNumber": "1"},
 )
 
-# GHOST: Ghostgram's own URL schemes `ghostgram://` and `gg://` (first dict below)
+# GHOST: Princegramm's own URL schemes `princegramm://` and `gg://` (first dict below)
 plist_fragment(
     name = "UrlTypesInfoPlist",
     extension = "plist",
@@ -438,15 +438,15 @@ plist_fragment(
     """
     <key>CFBundleURLTypes</key>
     <array>
-        <!-- GHOST: Ghostgram URL schemes -->
+        <!-- GHOST: Princegramm URL schemes -->
         <dict>
             <key>CFBundleTypeRole</key>
             <string>Viewer</string>
             <key>CFBundleURLName</key>
-            <string>{telegram_bundle_id}.ghostgram</string>
+            <string>{telegram_bundle_id}.princegramm</string>
             <key>CFBundleURLSchemes</key>
             <array>
-                <string>ghostgram</string>
+                <string>princegramm</string>
                 <string>gg</string>
             </array>
         </dict>
@@ -590,7 +590,7 @@ official_communication_notifications_fragment = """
 <key>com.apple.developer.usernotifications.communication</key>
 <true/>
 """
-communication_notifications_fragment = official_communication_notifications_fragment if (telegram_bundle_id in official_bundle_ids or telegram_bundle_id == "org.ghostgram.app") else "" # GHOST: Ghostgram's profiles carry the entitlement
+communication_notifications_fragment = official_communication_notifications_fragment if (telegram_bundle_id in official_bundle_ids or telegram_bundle_id == "org.princegramm.app") else "" # GHOST: Princegramm's profiles carry the entitlement
 
 official_notification_filtering_fragment = """
 <key>com.apple.developer.usernotifications.filtering</key>
@@ -662,14 +662,14 @@ plist_fragment(
     """
 )
 
-# GHOST: the app (and its extensions) are shown as «Ghostgram»
+# GHOST: the app (and its extensions) are shown as «Princegramm»
 plist_fragment(
     name = "AppNameInfoPlist",
     extension = "plist",
     template =
     """
     <key>CFBundleDisplayName</key>
-    <string>Ghostgram</string> <!-- GHOST: app name -->
+    <string>Princegramm</string> <!-- GHOST: app name -->
     """
 )
 
@@ -1136,7 +1136,7 @@ plist_fragment(
     <key>CFBundleIdentifier</key>
     <string>{telegram_bundle_id}.Share</string>
     <key>CFBundleName</key>
-    <string>Ghostgram</string> <!-- GHOST: app name -->
+    <string>Princegramm</string> <!-- GHOST: app name -->
     <key>CFBundlePackageType</key>
     <string>XPC!</string>
     <key>NSExtension</key>
@@ -1241,7 +1241,7 @@ plist_fragment(
     <key>CFBundleIdentifier</key>
     <string>{telegram_bundle_id}.NotificationContent</string>
     <key>CFBundleName</key>
-    <string>Ghostgram</string> <!-- GHOST: app name -->
+    <string>Princegramm</string> <!-- GHOST: app name -->
     <key>CFBundlePackageType</key>
     <string>XPC!</string>
     <key>NSExtension</key>
@@ -1349,7 +1349,7 @@ plist_fragment(
     <key>CFBundleIdentifier</key>
     <string>{telegram_bundle_id}.Widget</string>
     <key>CFBundleName</key>
-    <string>Ghostgram</string> <!-- GHOST: app name -->
+    <string>Princegramm</string> <!-- GHOST: app name -->
     <key>CFBundlePackageType</key>
     <string>XPC!</string>
     <key>NSExtension</key>
@@ -1500,7 +1500,7 @@ plist_fragment(
     <key>CFBundleIdentifier</key>
     <string>{telegram_bundle_id}.SiriIntents</string>
     <key>CFBundleName</key>
-    <string>Ghostgram</string> <!-- GHOST: app name -->
+    <string>Princegramm</string> <!-- GHOST: app name -->
     <key>CFBundlePackageType</key>
     <string>XPC!</string>
     <key>NSExtension</key>
@@ -1551,8 +1551,8 @@ swift_library(
     srcs = glob([
         "SiriIntents/**/*.swift",
     ]) + [
-        # GHOST: launch of Ghostgram in the Siri extension (ghost mode for Siri reads)
-        "//Ghostgram/GGHooks:SiriIntentsHookSources",
+        # GHOST: launch of Princegramm in the Siri extension (ghost mode for Siri reads)
+        "//Princegramm/GGHooks:SiriIntentsHookSources",
     ],
     copts = [
         "-warnings-as-errors",
@@ -1572,9 +1572,9 @@ swift_library(
         "//submodules/PasscodeCore",
         "//Telegram:GeneratedSources",
         "//submodules/WidgetItems:WidgetItems",
-        # GHOST: Ghostgram core and the shared part of the features
-        "//Ghostgram/GGCore:GGCore",
-        "//Ghostgram/Features/Shared:GGFeaturesShared",
+        # GHOST: Princegramm core and the shared part of the features
+        "//Princegramm/GGCore:GGCore",
+        "//Princegramm/Features/Shared:GGFeaturesShared",
         "//submodules/AvatarPlaceholderColors",
     ],
 )
@@ -1672,7 +1672,7 @@ plist_fragment(
     <key>CFBundleIdentifier</key>
     <string>{telegram_bundle_id}.BroadcastUpload</string>
     <key>CFBundleName</key>
-    <string>Ghostgram</string> <!-- GHOST: app name -->
+    <string>Princegramm</string> <!-- GHOST: app name -->
     <key>CFBundlePackageType</key>
     <string>XPC!</string>
     <key>NSExtension</key>
@@ -1766,7 +1766,7 @@ plist_fragment(
     <key>CFBundleIdentifier</key>
     <string>{telegram_bundle_id}.NotificationService</string>
     <key>CFBundleName</key>
-    <string>Ghostgram</string> <!-- GHOST: app name -->
+    <string>Princegramm</string> <!-- GHOST: app name -->
     <key>CFBundlePackageType</key>
     <string>XPC!</string>
     <key>NSExtension</key>
@@ -1819,7 +1819,7 @@ ios_extension(
     ],
 )
 
-# GHOST: CFBundleDisplayName below is «Ghostgram»
+# GHOST: CFBundleDisplayName below is «Princegramm»
 plist_fragment(
     name = "TelegramInfoPlist",
     extension = "plist",
@@ -1836,11 +1836,11 @@ plist_fragment(
     <key>CFBundleDevelopmentRegion</key>
     <string>en</string>
     <key>CFBundleDisplayName</key>
-    <string>Ghostgram</string> <!-- GHOST: app name -->
+    <string>Princegramm</string> <!-- GHOST: app name -->
     <key>CFBundleIdentifier</key>
     <string>{telegram_bundle_id}</string>
     <key>CFBundleName</key>
-    <string>Ghostgram</string> <!-- GHOST: app name -->
+    <string>Princegramm</string> <!-- GHOST: app name -->
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleSignature</key>
@@ -1902,13 +1902,13 @@ plist_fragment(
     <key>NSFaceIDUsageDescription</key>
     <string>You can use Face ID to unlock the app.</string>
     <key>NSLocationAlwaysUsageDescription</key>
-    <string>When you send your location to your friends, Ghostgram needs access to show them a map. You also need this to send locations from an Apple Watch.</string> <!-- GHOST: app name -->
+    <string>When you send your location to your friends, Princegramm needs access to show them a map. You also need this to send locations from an Apple Watch.</string> <!-- GHOST: app name -->
     <key>NSLocationWhenInUseUsageDescription</key>
-    <string>When you send your location to your friends, Ghostgram needs access to show them a map.</string> <!-- GHOST: app name -->
+    <string>When you send your location to your friends, Princegramm needs access to show them a map.</string> <!-- GHOST: app name -->
     <key>NSMicrophoneUsageDescription</key>
     <string>We need this so that you can record and share voice messages and videos with sound.</string>
     <key>NSMotionUsageDescription</key>
-    <string>When you send your location to your friends, Ghostgram needs access to show them a map.</string> <!-- GHOST: app name -->
+    <string>When you send your location to your friends, Princegramm needs access to show them a map.</string> <!-- GHOST: app name -->
     <key>NSPhotoLibraryAddUsageDescription</key>
     <string>We need this so that you can share photos and videos from your photo library.</string>
     <key>NSPhotoLibraryUsageDescription</key>
@@ -2011,7 +2011,7 @@ plist_fragment(
             </dict>
         </dict>
     </array>
-    <!-- GHOST: Ghostgram mask packages (.ggmask, JSON) shared by the mask studio; no document type until the app opens them -->
+    <!-- GHOST: Princegramm mask packages (.ggmask, JSON) shared by the mask studio; no document type until the app opens them -->
     <key>UTExportedTypeDeclarations</key>
     <array>
         <dict>
@@ -2021,9 +2021,9 @@ plist_fragment(
                 <string>public.data</string>
             </array>
             <key>UTTypeDescription</key>
-            <string>Ghostgram Mask</string>
+            <string>Princegramm Mask</string>
             <key>UTTypeIdentifier</key>
-            <string>org.ghostgram.mask</string>
+            <string>org.princegramm.mask</string>
             <key>UTTypeTagSpecification</key>
             <dict>
                 <key>public.filename-extension</key>
@@ -2032,7 +2032,7 @@ plist_fragment(
                 </array>
             </dict>
         </dict>
-        <!-- GHOST: Ghostgram badge packages (.ggbadge, JSON — the old client's format) of «Бейджи» -->
+        <!-- GHOST: Princegramm badge packages (.ggbadge, JSON — the old client's format) of «Бейджи» -->
         <dict>
             <key>UTTypeConformsTo</key>
             <array>
@@ -2040,9 +2040,9 @@ plist_fragment(
                 <string>public.data</string>
             </array>
             <key>UTTypeDescription</key>
-            <string>Ghostgram Badge</string>
+            <string>Princegramm Badge</string>
             <key>UTTypeIdentifier</key>
-            <string>org.ghostgram.badge</string>
+            <string>org.princegramm.badge</string>
             <key>UTTypeTagSpecification</key>
             <dict>
                 <key>public.filename-extension</key>
@@ -2110,7 +2110,7 @@ widget_runtime_extension(
 
 ios_application(
     name = "Telegram",
-    bundle_name = "Ghostgram", # GHOST: Ghostgram.app with the Ghostgram executable, as in the old client
+    bundle_name = "Princegramm", # GHOST: Princegramm.app with the Princegramm executable, as in the old client
     bundle_id = "{telegram_bundle_id}".format(
         telegram_bundle_id = telegram_bundle_id,
     ),
@@ -2128,11 +2128,11 @@ ios_application(
         ":RequiredDeviceCapabilitiesPlist",
         ":UrlTypesInfoPlist",
     ],
-    app_icons = [":GhostgramPrimaryAppIcon"], # GHOST: the ghost is the primary icon
-    # GHOST: client branding — Telegram's own icons are not shipped (owner, 2026-10-27), only Ghostgram's
+    app_icons = [":PrincegrammPrimaryAppIcon"], # GHOST: the ghost is the primary icon
+    # GHOST: client branding — Telegram's own icons are not shipped (owner, 2026-10-27), only Princegramm's
     alternate_icons = [
-        # GHOST: Ghostgram's app icon (Ghost — W2-5; the duck removed by the owner, 2026-10-28); the identifier is the `.alticon` folder name
-        "//Ghostgram/Features/Interface:GhostAppIcon",
+        # GHOST: Princegramm's app icon (Ghost — W2-5; the duck removed by the owner, 2026-10-28); the identifier is the `.alticon` folder name
+        "//Princegramm/Features/Interface:GhostAppIcon",
     ],
     resources = [
         ":LaunchScreen",
@@ -2167,8 +2167,8 @@ ios_application(
         ":embedWatchAppSetting": ":TelegramWatchApp",
         "//conditions:default": None,
     }),
-    # GHOST: the VLESS core framework, opened with dlopen only when the VPN is on (Ghostgram/Features/Vless/README.md); runs before signing
-    ipa_post_processor = "//Ghostgram/Features/Vless:EmbedXrayCore",
+    # GHOST: the VLESS core framework, opened with dlopen only when the VPN is on (Princegramm/Features/Vless/README.md); runs before signing
+    ipa_post_processor = "//Princegramm/Features/Vless:EmbedXrayCore",
     deps = [
         ":Main",
         ":Lib",

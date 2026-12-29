@@ -13,7 +13,7 @@ import PremiumUI
 import ReactionSelectionNode
 import TopMessageReactions
 import ChatMessagePaymentAlertController
-import GGCore // GHOST: Ghostgram strings
+import GGCore // GHOST: Princegramm strings
 import GGFeaturesShared // GHOST: forward copies (W2-3)
 
 extension ChatControllerImpl {

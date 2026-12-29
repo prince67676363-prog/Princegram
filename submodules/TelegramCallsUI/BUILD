@@ -145,11 +145,11 @@ swift_library(
         "//submodules/TelegramUI/Components/AlertComponent/AlertHeaderComponent",
         "//submodules/TelegramUI/Components/AvatarComponent",
         "//submodules/TelegramUI/Components/GlassControls",
-        # GHOST: extension points of Ghostgram call features (W3-3)
-        "//Ghostgram/Features/CallsMedia/Hooks:GGCallsMediaHooks",
-        "//Ghostgram/Features/CallsMedia/CallAudio:GGCallAudio",
-        # GHOST: call camera points of Ghostgram (virtual camera capturer, W3-2)
-        "//Ghostgram/Features/CameraMasks:GGCallCameraHooks",
+        # GHOST: extension points of Princegramm call features (W3-3)
+        "//Princegramm/Features/CallsMedia/Hooks:GGCallsMediaHooks",
+        "//Princegramm/Features/CallsMedia/CallAudio:GGCallAudio",
+        # GHOST: call camera points of Princegramm (virtual camera capturer, W3-2)
+        "//Princegramm/Features/CameraMasks:GGCallCameraHooks",
     ],
     visibility = [
         "//visibility:public",
