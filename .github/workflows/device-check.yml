@@ -1,0 +1,92 @@
+name: Princegramm installation check
+on:
+  push:
+    branches: [princegramm-device-check]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Verify the original build 3805
+        run: |
+          gh release download build-3805 --repo "$GITHUB_REPOSITORY" --pattern Princegram.ipa
+          echo '779b0384bcc88ba8588b5ccc3d79b3e771702395d56ced2f0cf9f3aa88ef3b0a  Princegram.ipa' | sha256sum --check
+      - name: Isolate bundle IDs and validate the iPhone package
+        run: |
+          python3 - <<'PY'
+          import zipfile, re, plistlib, pathlib, stat, hashlib
+          old="ph.telegra.Telegraph"
+          new="org.princegramm.app"
+          title="Princegramm"
+          def swap(v):
+              if isinstance(v,str):
+                  return v.replace(old,new)
+              if isinstance(v,list): return [swap(x) for x in v]
+              if isinstance(v,dict): return {k:swap(x) for k,x in v.items()}
+              return v
+          def pack(d):
+              return plistlib.dumps(d,fmt=plistlib.FMT_BINARY,sort_keys=False)
+          def identity(path):
+              return re.fullmatch(r'Payload/[^/]+\.app/(?:[^/]+/[^/]+\.(?:appex|app)/)*Info\.plist',path)
+          with zipfile.ZipFile("Princegram.ipa") as z, zipfile.ZipFile("Princegramm.ipa","w",zipfile.ZIP_DEFLATED,compresslevel=2) as out:
+              mains=[p for p in z.namelist() if re.fullmatch(r'Payload/[^/]+\.app/Info\.plist',p)]
+              assert len(mains)==1
+              main=mains[0]
+              assert plistlib.loads(z.read(main))['CFBundleIdentifier']==old
+              for item in z.infolist():
+                  path=item.filename
+                  if '/_CodeSignature/' in path or path.endswith('/embedded.mobileprovision'): continue
+                  data=z.read(item)
+                  if identity(path):
+                      d=swap(plistlib.loads(data))
+                      b=d['CFBundleIdentifier']
+                      print(path,b)
+                      assert b==new if path==main else b.startswith(new+'.')
+                      d['CFBundleDisplayName']=title
+                      d['CFBundleName']=title
+                      if path==main:
+                          d['CFBundleURLTypes']=[dict(CFBundleURLName=new,CFBundleTypeRole="Viewer",CFBundleURLSchemes=["princegramm"])]
+                      data=pack(d)
+                  elif path.endswith('/InfoPlist.strings'):
+                      try:
+                          d=plistlib.loads(data)
+                      except plistlib.InvalidFileException:
+                          enc="utf-16" if data.startswith((b'\xff\xfe',b'\xfe\xff')) else "utf-8"
+                          t=data.decode(enc)
+                          t=re.sub(r'("?CFBundle(?:Display)?Name"?\s*=\s*)"[^"]*"',r'\1"Princegramm"',t)
+                          data=t.encode(enc)
+                      else:
+                          for key in ('CFBundleDisplayName','CFBundleName'):
+                              if key in d:d[key]=title
+                          data=pack(d)
+                  out.writestr(item,data,compress_type=zipfile.ZIP_DEFLATED,compresslevel=2)
+          with zipfile.ZipFile("Princegramm.ipa") as z:
+              assert z.testzip() is None
+              ids=set()
+              for path in filter(identity,z.namelist()):
+                  info=plistlib.loads(z.read(path))
+                  b=info['CFBundleIdentifier']
+                  assert b not in ids and (b==new if path==main else b.startswith(new+'.'))
+                  ids.add(b)
+                  assert info["CFBundleDisplayName"]==title
+                  if path==main:
+                      assert "iPhoneOS" in info["CFBundleSupportedPlatforms"]
+                      assert info["CFBundleURLTypes"][0]["CFBundleURLSchemes"]==["princegramm"]
+                  binary=path.rsplit('/',1)[0]+'/'+info["CFBundleExecutable"]
+                  with z.open(binary) as f:
+                      assert f.read(4).hex() in ('cffaedfe','cafebabe','cafebabf')
+              print("Validated bundles:",len(ids))
+          PY
+      - name: Publish installation check
+        run: |
+          sha256sum Princegramm.ipa > Princegramm.ipa.sha256
+          gh release create "princegramm-check-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "Princegramm · проверка установки (на основе 3805)" \
+            --notes "Пакет для переподписи. Основан на Princegram build-3805, исходники исполняемого файла в теге build-3805. Изменены метаданные установки, ID приложения и расширений. Старый код и тексты внутри приложения. Не проверен на iPhone. Для установки нужна собственная подпись с отдельным App Group." \
+            Princegramm.ipa Princegramm.ipa.sha256
