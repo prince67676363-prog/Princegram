@@ -1,12 +1,12 @@
-# Ghostgram
+# Princegramm
 
 [English](README.md) · **Русский**
 
-Ghostgram — неофициальный клиент Telegram для iOS. Он собран на официальном исходном коде
+Princegramm — неофициальный клиент Telegram для iOS. Он собран на официальном исходном коде
 [Telegram iOS](https://github.com/TelegramMessenger/Telegram-iOS) (13.0) и добавляет функции
-приватности, истории сообщений и оформления. Все они в одном меню: **Настройки → Ghostgram**.
+приватности, истории сообщений и оформления. Все они в одном меню: **Настройки → Princegramm**.
 
-Ghostgram не связан с Telegram.
+Princegramm не связан с Telegram.
 
 - Канал: [@ghostgrama](https://t.me/ghostgrama)
 - Чат: [@ghostgramchat](https://t.me/ghostgramchat)
@@ -77,7 +77,7 @@ Ghostgram не связан с Telegram.
 - **Дополнительно:** встроенный Safari или другой браузер, картинка в картинке для YouTube, IP и api_id в
   сеансах, «Недавние действия» и «Администраторы» в меню, больше вариантов отключения звука и кэша, без
   предложений Premium.
-- **Настройки Ghostgram:** язык, экспорт и импорт всех настроек, сброс.
+- **Настройки Princegramm:** язык, экспорт и импорт всех настроек, сброс.
 
 Интерфейс на английском, русском, украинском и арабском.
 
@@ -137,16 +137,16 @@ Ghostgram/Features/Vless/Core/build-core.sh
 
 ## Устройство кода
 
-- `Ghostgram/` — всё, что добавляет Ghostgram: `GGCore` (настройки, строки, журнал), `GGHooks` (места, где
-  Ghostgram подключается к коду Telegram), `GGSettingsUI` (меню), `Features/` (функции), `Strings/`
+- `Ghostgram/` — всё, что добавляет Princegramm: `GGCore` (настройки, строки, журнал), `GGHooks` (места, где
+  Princegramm подключается к коду Telegram), `GGSettingsUI` (меню), `Features/` (функции), `Strings/`
   (переводы; `generate.py` собирает таблицы строк, `check.py` их проверяет).
 - Остальное дерево — Telegram iOS. Правки в собственных файлах Telegram минимальные и вызывают `GGHooks`.
 
 ## Лицензия
 
-Ghostgram распространяется по [GNU General Public License v2](LICENSE), как и исходный код Telegram iOS,
+Princegramm распространяется по [GNU General Public License v2](LICENSE), как и исходный код Telegram iOS,
 на котором он построен. У сторонних компонентов свои лицензии; их список есть в приложении
-(**Настройки → Ghostgram → О приложении → Сторонние компоненты**).
+(**Настройки → Princegramm → О приложении → Сторонние компоненты**).
 
 Если собираешь своё приложение из этого кода, соблюдай
 [правила Telegram для разработчиков](https://github.com/TelegramMessenger/Telegram-iOS#creating-your-telegram-application):
