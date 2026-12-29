@@ -50,8 +50,7 @@ jobs:
         run: |
           set -x
           sudo mkdir -p /Users/Shared
-          cp -R $GITHUB_WORKSPACE /Users/Shared/
-          mv /Users/Shared/$(basename $GITHUB_WORKSPACE) /Users/Shared/telegram-ios
+          cp -cR "$GITHUB_WORKSPACE" /Users/Shared/telegram-ios
 
       - name: Build Princegramm
         run: |
@@ -75,9 +74,15 @@ jobs:
           GG_PATCHES_ONLY=1 bash build-system/GGBuild.sh
           python3 - <<'PY'
           from pathlib import Path
+          # For this unsigned archive only, do not package a non-existent profile.
+          rules = Path('build-system/bazel-rules/rules_apple/apple/internal/ios_rules.bzl')
+          source = rules.read_text()
+          target = "if platform_prerequisites.platform.is_device:\n        processor_partials.append(\n            partials.provisioning_profile_partial("
+          assert source.count(target) == 6, 'Review updated rules_apple profile packaging'
+          rules.write_text(source.replace(target, target.replace('is_device:', 'is_device and ctx.file.provisioning_profile:')))
           p=Path('build-system/Make/Make.py')
           s=p.read_text().replace('if codesigning_data.aps_environment is None:', 'if codesigning_data.aps_environment is None: codesigning_data.aps_environment = "development"\\n    if codesigning_data.aps_environment is None:'.replace('\\n',chr(10)))
-          s=s.replace('self.disable_provisioning_profiles = False','self.disable_provisioning_profiles = True').replace("combined_arguments += ['--//Telegram:disableProvisioningProfiles']", "combined_arguments += ['--//Telegram:disableProvisioningProfiles', '--features=-apple_codesign', '--features=apple.skip_codesigning']")
+          s=s.replace('self.disable_provisioning_profiles = False','self.disable_provisioning_profiles = True').replace("combined_arguments += ['--//Telegram:disableProvisioningProfiles']", "combined_arguments += ['--//Telegram:disableProvisioningProfiles', '--features=disable_legacy_signing']")
           compile(s,str(p),'exec')
           p.write_text(s)
           PY
@@ -103,6 +108,7 @@ jobs:
           python3 - <<'PY'
           import plistlib, re, zipfile
           with zipfile.ZipFile("Princegramm.ipa") as ipa:
+              assert not any(n.endswith('/embedded.mobileprovision') for n in ipa.namelist())
               bad = ipa.testzip()
               if bad is not None:
                   raise SystemExit(f"Corrupt IPA member: {bad}")
