@@ -91,8 +91,8 @@ run.
 1. Clone the repository with its submodules:
 
    ```sh
-   git clone --recursive -j8 https://github.com/ichmagmaus111/ghostgram.git
-   cd ghostgram
+   git clone --recursive -j8 -b princegramm https://github.com/prince67676363-prog/Princegram.git Princegramm
+   cd Princegramm
    ```
 
 2. Create the configuration file and fill it in: `api_id` and `api_hash` from
@@ -100,7 +100,7 @@ run.
    with your own account.
 
    ```sh
-   cp build-system/ghostgram-configuration.example.json build-system/ghostgram-configuration.json
+   cp build-system/princegramm-configuration.example.json build-system/princegramm-configuration.json
    ```
 
 3. Simulator build:
@@ -110,7 +110,7 @@ run.
    ```
 
    The simulator does not check signatures, but `Make.py` still reads a provisioning profile that matches
-   `team_id` and `bundle_id`. Put your profiles into `build-system/ghostgram-codesigning/profiles` or point
+   `team_id` and `bundle_id`. Put your profiles into `build-system/princegramm-codesigning/profiles` or point
    `GG_CODESIGN` at another codesigning folder. Without them the script uses
    `build-system/fake-codesigning`, whose profiles are issued for `ph.telegra.Telegraph` only.
 
@@ -121,8 +121,8 @@ run.
    ```
 
    It needs a distribution certificate (`.p12` with an empty password) in
-   `build-system/ghostgram-codesigning/certs` and profiles for the app and its extensions in
-   `build-system/ghostgram-codesigning/profiles`. The result is `build-output/ipa/Ghostgram.ipa`.
+   `build-system/princegramm-codesigning/certs` and profiles for the app and its extensions in
+   `build-system/princegramm-codesigning/profiles`. The result is `build-output/ipa/Princegramm.ipa`.
 
 Both scripts pin Bazel to the Xcode chosen with `xcode-select` (`build-system/GGXcodeConfig.sh`) and apply
 the patches from `build-system/GGPatches` to the `rules_apple` and `tgcalls` submodules. The configuration

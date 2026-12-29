@@ -430,7 +430,6 @@ plist_fragment(
     defaults = {"buildNumber": "1"},
 )
 
-# GHOST: Ghostgram's own URL schemes `ghostgram://` and `gg://` (first dict below)
 plist_fragment(
     name = "UrlTypesInfoPlist",
     extension = "plist",
@@ -438,40 +437,13 @@ plist_fragment(
     """
     <key>CFBundleURLTypes</key>
     <array>
-        <!-- GHOST: Ghostgram URL schemes -->
-        <dict>
-            <key>CFBundleTypeRole</key>
-            <string>Viewer</string>
-            <key>CFBundleURLName</key>
-            <string>{telegram_bundle_id}.ghostgram</string>
-            <key>CFBundleURLSchemes</key>
-            <array>
-                <string>ghostgram</string>
-                <string>gg</string>
-            </array>
-        </dict>
         <dict>
             <key>CFBundleTypeRole</key>
             <string>Viewer</string>
             <key>CFBundleURLName</key>
             <string>{telegram_bundle_id}</string>
             <key>CFBundleURLSchemes</key>
-            <array>
-                <string>telegram</string>
-            </array>
-        </dict>
-        <dict>
-            <key>CFBundleTypeRole</key>
-            <string>Viewer</string>
-            <key>CFBundleURLName</key>
-            <string>{telegram_bundle_id}.compatibility</string>
-            <key>CFBundleURLSchemes</key>
-            <array>
-                <string>tg</string>
-                <string>tonsite</string>
-                <string>ton</string>
-                <string>tc</string>
-            </array>
+            <array><string>princegramm</string></array>
         </dict>
     </array>
     """.format(
@@ -2110,7 +2082,7 @@ widget_runtime_extension(
 
 ios_application(
     name = "Telegram",
-    bundle_name = "Ghostgram", # GHOST: Ghostgram.app with the Ghostgram executable, as in the old client
+    bundle_name = "Princegramm",
     bundle_id = "{telegram_bundle_id}".format(
         telegram_bundle_id = telegram_bundle_id,
     ),

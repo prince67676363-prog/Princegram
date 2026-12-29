@@ -22,6 +22,8 @@ class BuildConfiguration:
         enable_siri,
         enable_icloud
     ):
+        if bundle_id != "org.princegramm.app" or app_specific_url_scheme != "princegramm":
+            raise ValueError("Princegramm requires bundle_id org.princegramm.app and app_specific_url_scheme princegramm")
         self.bundle_id = bundle_id
         self.api_id = api_id
         self.api_hash = api_hash

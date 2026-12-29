@@ -88,8 +88,8 @@ Princegramm не связан с Telegram.
 1. Склонировать репозиторий с подмодулями:
 
    ```sh
-   git clone --recursive -j8 https://github.com/ichmagmaus111/ghostgram.git
-   cd ghostgram
+   git clone --recursive -j8 -b princegramm https://github.com/prince67676363-prog/Princegram.git Princegramm
+   cd Princegramm
    ```
 
 2. Создать файл конфигурации и заполнить его: `api_id` и `api_hash` с
@@ -97,7 +97,7 @@ Princegramm не связан с Telegram.
    своим аккаунтом.
 
    ```sh
-   cp build-system/ghostgram-configuration.example.json build-system/ghostgram-configuration.json
+   cp build-system/princegramm-configuration.example.json build-system/princegramm-configuration.json
    ```
 
 3. Сборка для симулятора:
@@ -107,7 +107,7 @@ Princegramm не связан с Telegram.
    ```
 
    Симулятор подпись не проверяет, но `Make.py` всё равно читает профиль, совпадающий с `team_id` и
-   `bundle_id`. Положи свои профили в `build-system/ghostgram-codesigning/profiles` или укажи другую папку
+   `bundle_id`. Положи свои профили в `build-system/princegramm-codesigning/profiles` или укажи другую папку
    подписи в `GG_CODESIGN`. Без них скрипт берёт `build-system/fake-codesigning`, а там профили только для
    `ph.telegra.Telegraph`.
 
@@ -117,9 +117,9 @@ Princegramm не связан с Telegram.
    build-system/GGBuildRelease.sh <номер сборки>
    ```
 
-   Нужны сертификат распространения (`.p12` с пустым паролем) в `build-system/ghostgram-codesigning/certs`
-   и профили приложения и его расширений в `build-system/ghostgram-codesigning/profiles`. Результат —
-   `build-output/ipa/Ghostgram.ipa`.
+   Нужны сертификат распространения (`.p12` с пустым паролем) в `build-system/princegramm-codesigning/certs`
+   и профили приложения и его расширений в `build-system/princegramm-codesigning/profiles`. Результат —
+   `build-output/ipa/Princegramm.ipa`.
 
 Оба скрипта привязывают Bazel к Xcode, выбранному через `xcode-select` (`build-system/GGXcodeConfig.sh`),
 и накладывают патчи из `build-system/GGPatches` на подмодули `rules_apple` и `tgcalls`. Файл конфигурации,

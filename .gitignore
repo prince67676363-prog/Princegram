@@ -88,16 +88,16 @@ submodules/TelegramApi/Tests/SwiftPMGenerated/
 build/accessibility/
 
 # Ghostgram: keys and generated Xcode pin
-build-system/ghostgram-configuration.json
+build-system/princegramm-configuration.json
 build-system/GGXcode/
 build-system/GGXcode.bazelrc
 
 # Ghostgram: distribution signing (certificate + profiles) and build output
-build-system/ghostgram-codesigning/
+build-system/princegramm-codesigning/
 build-output/
 
 # Ghostgram: App Store Connect API key id + issuer for TestFlight uploads (GGUploadTestFlight.sh)
-build-system/ghostgram-appstoreconnect.json
+build-system/princegramm-appstoreconnect.json
 
 # Ghostgram: remake notes (plans, agent cards, state, module docs) stay local, out of the public repo
 /GGREMAKE/
