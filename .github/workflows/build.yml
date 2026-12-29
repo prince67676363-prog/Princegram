@@ -8,16 +8,20 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: princegram-device-${{ github.ref }}
+  group: princegramm-xcode27-${{ github.ref }}
   cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: xcode-27
 
     steps:
       - uses: actions/checkout@v4
         with:
+          persist-credentials: false
           submodules: 'recursive'
           fetch-depth: '0'
 
@@ -67,10 +71,16 @@ jobs:
             --configurationPath="build-system/princegramm-configuration.json" \
             --codesigningInformationPath=build-system/fake-codesigning \
             --configuration=release_arm64 \
-            --buildNumber="$BUILD_NUMBER" \
-            --outputBuildArtifactsPath="$SOURCE_DIR/build/artifacts"
+            --buildNumber="$BUILD_NUMBER"
 
-          mv "$SOURCE_DIR/build/artifacts/Telegram.ipa" "$GITHUB_WORKSPACE/Princegramm.ipa"
+          IPA="bazel-bin/Telegram/Telegram.ipa"
+          if [[ ! -s "$IPA" ]]; then
+            shopt -s nullglob
+            found=(bazel-out/applebin_ios-ios_arm*-opt-ST-*/bin/Telegram/Telegram.ipa)
+            [[ ${#found[@]} -eq 1 ]] || { echo "::error::Missing or ambiguous device IPA"; exit 1; }
+            IPA="${found[0]}"
+          fi
+          cp "$IPA" "$GITHUB_WORKSPACE/Princegramm.ipa"
 
       - name: Verify iPhone package
         run: |
@@ -103,3 +113,27 @@ jobs:
           name: Princegramm-iPhone
           path: Princegramm.ipa
           if-no-files-found: error
+
+
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/princegramm'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Princegramm-iPhone
+      - name: Publish verified IPA for re-signing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test -s Princegramm.ipa
+          sha256sum Princegramm.ipa > Princegramm.ipa.sha256
+          gh release create "princegramm-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "Princegramm · iPhone #$GITHUB_RUN_NUMBER" \
+            --notes "Unsigned iPhone build. Sign before installation. Bundle ID: org.princegramm.app. Not tested on device." \
+            Princegramm.ipa Princegramm.ipa.sha256
