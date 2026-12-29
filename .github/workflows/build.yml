@@ -8,13 +8,29 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: princegramm-xcode27-${{ github.ref }}
+  group: princegramm-storage-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
+  storage:
+    runs-on: ubuntu-latest
+    container: swift:6.1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            submodules/TelegramUI/Sources
+            submodules/PasscodeCore/Sources
+            build-system/PrincegrammTests
+      - name: Parse startup code and run storage regression tests
+        run: |
+          swiftc -frontend -parse submodules/TelegramUI/Sources/AppDelegate.swift submodules/PasscodeCore/Sources/Passcode.swift
+          swiftc submodules/TelegramUI/Sources/PrincegrammStorage.swift build-system/PrincegrammTests/main.swift -o /tmp/princegramm-storage
+          /tmp/princegramm-storage
   build:
     runs-on: xcode-27
 
@@ -116,7 +132,7 @@ jobs:
 
 
   publish:
-    needs: build
+    needs: [build, storage]
     if: github.ref == 'refs/heads/princegramm'
     runs-on: ubuntu-latest
     permissions:

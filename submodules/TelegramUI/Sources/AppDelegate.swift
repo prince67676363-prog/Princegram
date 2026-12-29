@@ -300,6 +300,7 @@ private func extractAccountManagerState(records: AccountRecordsView<TelegramAcco
     }
     private let firebaseRequestVerificationSecretStream = Promise<[String: String]>([:])
     
+    private var usesPrivateStorage = true
     private var urlSessions: [URLSession] = []
     private func urlSession(identifier: String) -> URLSession {
         if let existingSession = self.urlSessions.first(where: { $0.configuration.identifier == identifier }) {
@@ -310,7 +311,9 @@ private func extractAccountManagerState(records: AccountRecordsView<TelegramAcco
         let appGroupName = "group.\(baseAppBundleId)"
 
         let configuration = URLSessionConfiguration.background(withIdentifier: identifier)
-        configuration.sharedContainerIdentifier = appGroupName
+        if !self.usesPrivateStorage && FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroupName) != nil {
+            configuration.sharedContainerIdentifier = appGroupName
+        }
         configuration.isDiscretionary = false
         let session = URLSession(configuration: configuration, delegate: self, delegateQueue: .main)
         self.urlSessions.append(session)
@@ -563,10 +566,42 @@ private func extractAccountManagerState(records: AccountRecordsView<TelegramAcco
         
         let baseAppBundleId = Bundle.main.bundleIdentifier!
         let appGroupName = "group.\(baseAppBundleId)"
-        try! PasscodeEnvironment.shared.configure(PasscodeConfiguration(appGroupIdentifier: appGroupName, processRole: .mainApp, biometricKeychainService: walletBiometricKeychainService), privateAccessGroup: {
-            BuildConfig.keychainAccessGroup(baseAppBundleId: baseAppBundleId)
-        })
-        let maybeAppGroupUrl = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroupName)
+        let appGroupUrl: URL
+        do {
+            let files = FileManager.default
+            let support = try files.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+            let storage = try PrincegrammStorage.resolve(
+                shared: files.containerURL(forSecurityApplicationGroupIdentifier: appGroupName),
+                support: support
+            )
+            appGroupUrl = storage.url
+            self.usesPrivateStorage = storage.isPrivate
+            let configuration = PasscodeConfiguration(
+                appGroupIdentifier: appGroupName, processRole: .mainApp,
+                biometricKeychainService: walletBiometricKeychainService,
+                usePrivateStorage: storage.isPrivate
+            )
+            try PasscodeEnvironment.shared.configure(configuration, privateAccessGroup: {
+                BuildConfig.keychainAccessGroup(baseAppBundleId: baseAppBundleId)
+            })
+        } catch {
+            let failure = UIViewController()
+            failure.view.backgroundColor = .white
+            let message = UILabel()
+            message.textColor = .black
+            message.numberOfLines = 0
+            message.textAlignment = .center
+            message.text = "Princegramm\n\nНе удалось открыть хранилище. Проверьте свободное место и подпись приложения.\n\nКод ошибки: \((error as NSError).code)"
+            message.translatesAutoresizingMaskIntoConstraints = false
+            failure.view.addSubview(message)
+            NSLayoutConstraint.activate([
+                message.leadingAnchor.constraint(equalTo: failure.view.leadingAnchor, constant: 24),
+                message.trailingAnchor.constraint(equalTo: failure.view.trailingAnchor, constant: -24),
+                message.centerYAnchor.constraint(equalTo: failure.view.centerYAnchor)
+            ])
+            window.rootViewController = failure
+            return true
+        }
         
         let buildConfig = BuildConfig(baseAppBundleId: baseAppBundleId)
         self.buildConfig = buildConfig
@@ -689,10 +724,6 @@ private func extractAccountManagerState(records: AccountRecordsView<TelegramAcco
             networkEngineFactory: RustNetworkEngineFactory()
         )
         
-        guard let appGroupUrl = maybeAppGroupUrl else {
-            self.mainWindow?.presentNative(UIAlertController(title: nil, message: "Error 2", preferredStyle: .alert))
-            return true
-        }
         // GHOST: Ghostgram core and feature modules, before the AccountManager and the accounts (FOUNDATION_SPEC §2)
         ggApplicationDidLaunch(appGroupPath: appGroupUrl.path)
         
