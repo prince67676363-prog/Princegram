@@ -1,9 +1,9 @@
 
-name: Princegramm CI
+name: Princegramm iPhone Intel fallback
 
 on:
   push:
-    branches: [ princegramm ]
+    branches: [ princegramm-intel ]
 
   workflow_dispatch:
 
@@ -32,7 +32,7 @@ jobs:
           swiftc submodules/TelegramUI/Sources/PrincegrammStorage.swift build-system/PrincegrammTests/main.swift -o /tmp/princegramm-storage
           /tmp/princegramm-storage
   build:
-    runs-on: xcode-27
+    runs-on: macos-26-intel
 
     steps:
       - uses: actions/checkout@v4
@@ -41,10 +41,27 @@ jobs:
           submodules: 'recursive'
           fetch-depth: '0'
 
-      - name: Set active Xcode path
+      - name: Select installed Xcode and verify Intel Bazel digest
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          XCODE_VERSION=$(cat versions.json | python3 -c 'import json,sys;obj=json.load(sys.stdin);print(obj["xcode"]);')
-          sudo xcode-select -s /Applications/Xcode_$XCODE_VERSION.app/Contents/Developer
+          set -euo pipefail
+          xcodebuild -version
+          test "$(uname -m)" = x86_64
+          export BAZEL_VERSION="$(python3 -c 'import json;print(json.load(open("versions.json"))["bazel"].split(":")[0])')"
+          export BAZEL_ASSET="bazel-$BAZEL_VERSION-darwin-x86_64"
+          gh api "repos/bazelbuild/bazel/releases/tags/$BAZEL_VERSION" > "$RUNNER_TEMP/bazel-release.json"
+          python3 - <<'PY'
+          import json,os,pathlib,re
+          p=pathlib.Path('versions.json')
+          d=json.loads(p.read_text())
+          release=json.loads((pathlib.Path(os.environ['RUNNER_TEMP'])/'bazel-release.json').read_text())
+          asset=next(a for a in release['assets'] if a['name']==os.environ['BAZEL_ASSET'])
+          digest=asset['digest']
+          assert re.fullmatch('sha256:[0-9a-f]{64}',digest)
+          d['bazel']=os.environ['BAZEL_VERSION']+':'+digest.split(':')[1]
+          p.write_text(json.dumps(d))
+          PY
 
       - name: Create canonical source directory
         run: |
@@ -82,6 +99,7 @@ jobs:
           p.write_text(s)
           PY
           python3 -u build-system/Make/Make.py \
+            --overrideXcodeVersion \
             --bazelUserRoot="$BAZEL_USER_ROOT" \
             build \
             --configurationPath="build-system/princegramm-configuration.json" \
@@ -133,7 +151,7 @@ jobs:
 
   publish:
     needs: [build, storage]
-    if: github.ref == 'refs/heads/princegramm'
+    if: github.ref == 'refs/heads/princegramm-intel'
     runs-on: ubuntu-latest
     permissions:
       contents: write
