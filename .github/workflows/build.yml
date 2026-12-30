@@ -99,6 +99,20 @@ jobs:
 
           cp build-system/appstore-configuration.json build-system/princegramm-configuration.json
           printf '\nbuild --action_env=HOME\nbuild --action_env=PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin\n' >> .bazelrc
+          export SDK_VERSION="$(xcrun --sdk iphoneos --show-sdk-version)"
+          python3 - <<'PY'
+          import os, pathlib
+          if tuple(map(int, os.environ["SDK_VERSION"].split(".")[:2])) < (27,1):
+              for filename in ("ReservedArea.swift", "WindowContent.swift"):
+                  p = pathlib.Path("submodules/Display/Source") / filename
+                  s = p.read_text()
+                  i = s.index("// Catalyst: UIView.reservedRegions")
+                  start = s.rindex("#if targetEnvironment(macCatalyst)",0,i)
+                  end = s.index("#endif",i)
+                  fallback = s[i:s.index("#else",i)].rstrip()
+                  assert "return " in fallback
+                  p.write_text(s[:start]+fallback+s[end+6:])
+          PY
           GG_PATCHES_ONLY=1 bash build-system/GGBuild.sh
           python3 - <<'PY'
           from pathlib import Path
