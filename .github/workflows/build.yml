@@ -33,6 +33,10 @@ jobs:
           /tmp/princegramm-storage
   build:
     runs-on: xcode-27
+    env:
+      GIT_CONFIG_COUNT: "1"
+      GIT_CONFIG_KEY_0: submodule.fetchJobs
+      GIT_CONFIG_VALUE_0: "6"
 
     steps:
       - uses: actions/checkout@v4
@@ -45,6 +49,11 @@ jobs:
         run: |
           XCODE_VERSION=$(cat versions.json | python3 -c 'import json,sys;obj=json.load(sys.stdin);print(obj["xcode"]);')
           sudo xcode-select -s /Applications/Xcode_$XCODE_VERSION.app/Contents/Developer
+          printf '#include <metal_stdlib>\nusing namespace metal;\nkernel void probe(uint i [[thread_position_in_grid]]) {}\n' > "$RUNNER_TEMP/probe.metal"
+          if ! xcrun --sdk iphoneos metal -c "$RUNNER_TEMP/probe.metal" -o "$RUNNER_TEMP/probe.air"; then
+            xcodebuild -downloadComponent MetalToolchain
+            xcrun --sdk iphoneos metal -c "$RUNNER_TEMP/probe.metal" -o "$RUNNER_TEMP/probe.air"
+          fi
 
       - name: Create canonical source directory
         run: |
@@ -83,6 +92,8 @@ jobs:
           p=Path('build-system/Make/Make.py')
           s=p.read_text().replace('if codesigning_data.aps_environment is None:', 'if codesigning_data.aps_environment is None: codesigning_data.aps_environment = "development"\\n    if codesigning_data.aps_environment is None:'.replace('\\n',chr(10)))
           s=s.replace('self.disable_provisioning_profiles = False','self.disable_provisioning_profiles = True').replace("combined_arguments += ['--//Telegram:disableProvisioningProfiles']", "combined_arguments += ['--//Telegram:disableProvisioningProfiles', '--features=disable_legacy_signing']")
+          # Only ship the IPA. Skip separate debug symbol bundles.
+          s=s.replace("'--apple_generate_dsym',", "'--noapple_generate_dsym',").replace("'--output_groups=+dsyms',", "")
           compile(s,str(p),'exec')
           p.write_text(s)
           PY
