@@ -48,6 +48,12 @@ jobs:
           set -euo pipefail
           gh api "repos/leanprover/lean4/releases/tags/v4.34.1" > "$RUNNER_TEMP/lean-release.json"
           xcodebuild -version
+          if ! xcrun --sdk iphoneos metal -v -x metal -c /dev/null -o "$RUNNER_TEMP/probe.air"; then
+            xcodebuild -downloadComponent MetalToolchain
+          fi
+          printf '#include <metal_stdlib>\nusing namespace metal;\nkernel void probe(uint i [[thread_position_in_grid]]) {}\n' > "$RUNNER_TEMP/probe.metal"
+          xcrun --sdk iphoneos metal -c "$RUNNER_TEMP/probe.metal" -o "$RUNNER_TEMP/probe.air"
+          test -s "$RUNNER_TEMP/probe.air"
           test "$(uname -m)" = x86_64
           export BAZEL_VERSION="$(python3 -c 'import json;print(json.load(open("versions.json"))["bazel"].split(":")[0])')"
           export BAZEL_ASSET="bazel-$BAZEL_VERSION-darwin-x86_64"
